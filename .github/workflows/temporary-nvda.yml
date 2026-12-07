@@ -1,0 +1,82 @@
+name: Temporary NVDA verification 68957
+on:
+  push:
+    branches: [test/68957-nvda-ci]
+    paths:
+      - '.github/workflows/temporary-nvda.yml'
+      - '.ci-nvda/**'
+      - 'client/**'
+permissions:
+  contents: read
+concurrency:
+  group: temporary-nvda-68957
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+      FCC_SUPERBLOCK: responsive-web-design-v9
+      NODE_OPTIONS: --max-old-space-size=7168 --no-deprecation --no-experimental-webstorage
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86
+      - run: cp sample.env .env
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run setup --filter=@freecodecamp/client --env-mode=loose
+      - run: pnpm --dir client exec gatsby build --prefix-paths
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: nvda-client
+          path: client/public
+          retention-days: 3
+  speech:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    defaults:
+      run:
+        working-directory: .ci-nvda
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .ci-nvda
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: nvda-client
+          path: .ci-nvda/site
+      - run: npm install --global npm@12
+      - run: npm ci --include=optional --allow-scripts=ffmpeg-static --min-release-age=0
+      - run: npx guidepup setup --ci
+      - run: npx guidepup install nvda
+      - run: npx playwright install ${{ matrix.browser }}
+      - name: Record Windows environment
+        run: |
+          Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsBuildNumber
+          node --version
+          npm ls --depth=0
+      - name: Verify NVDA speech
+        run: npx playwright test --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: nvda-results-${{ matrix.browser }}
+          path: |
+            .ci-nvda/results
+            .ci-nvda/playwright-report
+          retention-days: 7
