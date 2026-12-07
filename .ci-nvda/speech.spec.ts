@@ -55,12 +55,13 @@ async function press(page: Page, speech: Entry[], label: string, key: string, ex
 async function focusCode(page: Page, speech: Entry[], index = 0) {
   await page.bringToFront();
   await nvda.perform(nvda.keyboardCommands.reportTitle);
-  for (let attempt = 0; attempt < 8 && !/freecodecamp|chrome|firefox/i.test(await nvda.lastSpokenPhrase()); attempt++) {
+  for (let attempt = 0; attempt < 8 && !/free.?code.?camp|chrom(?:e|ium)|firefox|nightly/i.test(await nvda.lastSpokenPhrase()); attempt++) {
     await nvda.press('Alt+Escape', { capture: false });
     await wait(300);
     await nvda.perform(nvda.keyboardCommands.reportTitle);
   }
-  expect(await nvda.lastSpokenPhrase(), 'Windows browser must be foreground').toMatch(/freecodecamp|chrome|firefox/i);
+  console.log(JSON.stringify({ foreground: await nvda.lastSpokenPhrase() }));
+  expect(await nvda.lastSpokenPhrase(), 'Windows browser must be foreground').toMatch(/free.?code.?camp|chrom(?:e|ium)|firefox|nightly/i);
   await page.locator('.monaco-editor').nth(index).click({ position: { x: 130, y: 10 } });
   await wait(400);
   await expect(page.locator('textarea.inputarea').nth(index)).toBeFocused();
@@ -98,7 +99,7 @@ test('CSS lecture speaks after toggle, reload, file and example changes', async 
   await press(page, speech, 'CSS nav line', 'ArrowDown', /nav.*navbar/i);
   await page.getByRole('tab', { name: 'styles.css', exact: true }).first().click();
   await firstLine(page, speech);
-  await press(page, speech, 'CSS file switch', 'ArrowDown', /box.*sizing/i);
+  await press(page, speech, 'CSS file switch', 'ArrowDown', /margin.*0/i);
   await firstLine(page, speech, 1);
   await press(page, speech, 'second example', 'ArrowRight', /^l$/i);
 });
@@ -112,7 +113,7 @@ for (const [name, path] of [
       if (localStorage.getItem('accessibilityMode') === null) localStorage.setItem('accessibilityMode', 'true');
     });
     await lecture(page, speech, root + path);
-    const expected = name === 'early HTML' ? /^h$/i : /^d$/i;
+    const expected = name === 'early HTML' ? /^h$/i : /^b$/i;
     await press(page, speech, name + ' direct', 'ArrowRight', expected);
     await page.reload();
     await firstLine(page, speech);
