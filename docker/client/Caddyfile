@@ -279,6 +279,16 @@
 		@r114 path_regexp r114 (?i)^/learn/foundational-c-sharp-with-microsoft/create-and-run-simple-c-sharp-console-applications/challenge-project-develop-foreach-and-if-elseif-else-structures-to-process-array-data-in-c-sharp$
 		redir @r114 /learn/foundational-c-sharp-with-microsoft 301
 
+		# Vite builds have one HTML file, 200.html, for every page except the
+		# homepage. Gatsby builds don't have it, so this does nothing for them.
+		@vite {
+			file /200.html
+			not file {path} {path}/index.html {path}.html
+			not path /page-data/*
+			not path_regexp \.\w+$
+		}
+		rewrite @vite /200.html
+
 		@cert {
 			path /certification/*
 			not file

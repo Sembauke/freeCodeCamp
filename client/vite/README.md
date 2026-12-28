@@ -31,12 +31,14 @@ browser scripts), so run the normal setup first.
 
 - Only the homepage has its own HTML file. The server has to answer every other
   page address with `200.html`, and return a 404 for missing `/page-data` files.
+  `docker/client/Caddyfile` does this if the build contains a `200.html`.
 - Page data moved from `/page-data/<page>/page-data.json` to
-  `/page-data/<page>.json`. Three tests in `e2e` (two quiz tests and one reset
-  test) replace that file, so they need the new address.
+  `/page-data/<page>.json`. The three tests in `e2e` that replace that file use
+  the new address, so they no longer pass on a Gatsby build.
+- On this branch, the GitHub checks build this instead of the Gatsby site, and
+  run the Playwright tests on it. Deployments still use Gatsby.
 - Old browsers: Gatsby adds polyfills for browsers above 0.25% usage. Vite only
   targets recent ones by default.
 - Adding Vite 8 also moves Vitest from Vite 7 to 8 in most of the repo. The
   challenge tests pass on it.
-- Donations were not tested with real Stripe, PayPal or Patreon keys.
 - `styles.ts` has to be updated when a stylesheet is added, if its order matters.

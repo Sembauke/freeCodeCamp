@@ -32,7 +32,7 @@ jobs:
         uses: actions/download-artifact@v8.0.2
         with:
           name: client-artifact
-          path: client/public
+          path: client/dist-vite
 
       - name: Download Api Artifact
         uses: actions/download-artifact@v8.0.2
@@ -75,7 +75,7 @@ jobs:
           docker compose -f docker/docker-compose.yml -f docker/docker-compose.ports.yml -f docker/docker-compose.e2e.yml up -d
           docker build -f docker/client/Dockerfile -t client-e2e .
           docker run -d --name client -p 8000:8080 -e CLIENT_RELEASE=e2e \
-            -v "$PWD/client/public:/cache/e2e:ro" --entrypoint caddy client-e2e \
+            -v "$PWD/client/dist-vite:/cache/e2e:ro" --entrypoint caddy client-e2e \
             run --config /etc/caddy/Caddyfile --adapter caddyfile
           curl -sf --retry 15 --retry-all-errors --retry-delay 1 -o /dev/null http://127.0.0.1:8000/
           sleep 10
