@@ -16,11 +16,9 @@ interface Quiz {
 }
 
 interface PageData {
-  result: {
-    data: {
-      challengeNode: {
-        challenge: { quizzes: Quiz[] };
-      };
+  data: {
+    challengeNode: {
+      challenge: { quizzes: Quiz[] };
     };
   };
 }
@@ -33,13 +31,13 @@ test.describe('Quiz challenge', () => {
     const fixturePath = path.join(__dirname, 'fixtures', 'quiz-fixture.json');
     const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8')) as Quiz[];
 
-    // Intercept Gatsby page-data and inject a deterministic quiz fixture
-    await page.route(`**/page-data${quizPath}/page-data.json`, async route => {
+    // Intercept the page data and inject a deterministic quiz fixture
+    await page.route(`**/page-data${quizPath}.json`, async route => {
       const response = await route.fetch();
       const body = await response.text();
 
       const pageData = JSON.parse(body) as PageData;
-      pageData.result.data.challengeNode.challenge.quizzes = fixture;
+      pageData.data.challengeNode.challenge.quizzes = fixture;
 
       await route.fulfill({
         contentType: 'application/json',
@@ -310,13 +308,13 @@ test.describe('Quiz with audio question', () => {
     );
     const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8')) as Quiz[];
 
-    // Intercept the exact page-data.json for the quiz and inject the fixture
-    await page.route(`**/page-data${quizPath}/page-data.json`, async route => {
+    // Intercept the page data for the quiz and inject the fixture
+    await page.route(`**/page-data${quizPath}.json`, async route => {
       const response = await route.fetch();
       const body = await response.text();
 
       const pageData = JSON.parse(body) as PageData;
-      pageData.result.data.challengeNode.challenge.quizzes = fixture;
+      pageData.data.challengeNode.challenge.quizzes = fixture;
 
       await route.fulfill({
         contentType: 'application/json',

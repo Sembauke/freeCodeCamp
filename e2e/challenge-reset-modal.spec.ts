@@ -12,11 +12,9 @@ interface ChallengeTest {
 }
 
 interface PageData {
-  result: {
-    data: {
-      challengeNode: {
-        challenge: { tests: ChallengeTest[] };
-      };
+  data: {
+    challengeNode: {
+      challenge: { tests: ChallengeTest[] };
     };
   };
 }
@@ -28,27 +26,24 @@ test.describe('When the user is not logged in', () => {
     const challengePath =
       '/learn/rosetta-code/rosetta-code-challenges/100-doors';
 
-    // Intercept Gatsby page-data and inject a mock test that always passes
-    await page.route(
-      `**/page-data${challengePath}/page-data.json`,
-      async route => {
-        const response = await route.fetch();
-        const body = await response.text();
+    // Intercept the page data and inject a mock test that always passes
+    await page.route(`**/page-data${challengePath}.json`, async route => {
+      const response = await route.fetch();
+      const body = await response.text();
 
-        const pageData = JSON.parse(body) as PageData;
-        pageData.result.data.challengeNode.challenge.tests = [
-          {
-            text: 'Mock test',
-            testString: 'assert(true)'
-          }
-        ];
+      const pageData = JSON.parse(body) as PageData;
+      pageData.data.challengeNode.challenge.tests = [
+        {
+          text: 'Mock test',
+          testString: 'assert(true)'
+        }
+      ];
 
-        await route.fulfill({
-          contentType: 'application/json',
-          body: JSON.stringify(pageData)
-        });
-      }
-    );
+      await route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify(pageData)
+      });
+    });
 
     await page.goto(challengePath);
 
