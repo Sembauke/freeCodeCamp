@@ -25,6 +25,7 @@ import { Loader } from '../src/components/helpers';
 import { createStore } from '../src/redux/create-store';
 import { stripe } from '../src/utils/stripe';
 import layoutSelector from '../utils/gatsby/layout-selector';
+import { baseUrl } from './base-url';
 import { type LoadedPage, preload, routes } from './routes';
 import { navigate, setRouter } from './shims/gatsby';
 import { useLocation } from './shims/reach-router';
@@ -48,10 +49,11 @@ function CurrentPage() {
 
   useEffect(() => {
     if (!canonicalPath || canonicalPath === routerLocation.pathname) return;
-    const { search, hash, state } = routerLocation;
+    const { search, hash } = routerLocation;
+    const state = routerLocation.state as unknown;
     void routerNavigate(
       { pathname: canonicalPath, search, hash },
-      { replace: true, state: state as unknown, preventScrollReset: true }
+      { replace: true, state, preventScrollReset: true }
     );
   }, [canonicalPath, routerLocation, routerNavigate]);
 
@@ -127,7 +129,7 @@ const router = createBrowserRouter(
       children: routes
     }
   ],
-  { basename: import.meta.env.BASE_URL }
+  { basename: baseUrl }
 );
 
 setRouter(router);

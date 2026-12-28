@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { compileFunction } from 'node:vm';
 
 import react from '@vitejs/plugin-react';
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
@@ -20,6 +21,13 @@ const { rtlLangs } = require('@freecodecamp/shared/config/i18n') as {
 };
 const base = `${pathPrefix}/`;
 
+interface Site {
+  page(pagePath: string): unknown;
+  shared(name: string): unknown;
+  replace(challenges: unknown[]): void;
+  remove(block: string, name: string): void;
+}
+
 /** Runs preval`...` while building, so only the chosen language is bundled. */
 const preval = (): Plugin => ({
   name: 'fcc-preval',
@@ -31,7 +39,11 @@ const preval = (): Plugin => ({
       return {
         code: code.replace(/preval`([^`]*)`/g, (_match, body: string) => {
           const module = { exports: undefined as unknown };
-          new Function('require', 'module', body)(localRequire, module);
+          const run = compileFunction(body, ['require', 'module']) as (
+            require: NodeRequire,
+            exported: typeof module
+          ) => void;
+          run(localRequire, module);
           return JSON.stringify(module.exports) ?? 'undefined';
         }),
         map: null
@@ -130,12 +142,15 @@ const headTags = (): Plugin => ({
 const developmentData = (): Plugin => ({
   name: 'fcc-development-data',
   apply: 'serve',
-  async configureServer(server) {
-    const { loadSite } = require('./site-data.cjs');
-    const {
-      replaceChallengeNodes,
-      localeChallengesRootDir
-    } = require('../utils/build-challenges');
+  configureServer(server) {
+    const { loadSite } = require('./site-data.cjs') as {
+      loadSite: () => Site;
+    };
+    const { replaceChallengeNodes, localeChallengesRootDir } =
+      require('../utils/build-challenges') as {
+        replaceChallengeNodes: () => (lesson: string) => Promise<unknown[]>;
+        localeChallengesRootDir: string;
+      };
     const site = loadSite();
     const rebuild = replaceChallengeNodes();
 
@@ -168,9 +183,9 @@ const developmentData = (): Plugin => ({
         server.config.logger.error(`${lesson}: ${(error as Error).message}`);
       }
     };
-    server.watcher.on('change', update);
-    server.watcher.on('add', update);
-    server.watcher.on('unlink', update);
+    server.watcher.on('change', file => void update(file));
+    server.watcher.on('add', file => void update(file));
+    server.watcher.on('unlink', file => void update(file));
   }
 });
 

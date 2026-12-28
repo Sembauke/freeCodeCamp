@@ -1,5 +1,5 @@
 // Loads the JSON files that write-data.cjs creates.
-const base = import.meta.env.BASE_URL;
+import { baseUrl } from './base-url';
 
 export interface PageData {
   template: string;
@@ -13,7 +13,7 @@ const shared = new Map<string, Promise<void>>();
 const sharedResults = new Map<string, unknown>();
 
 async function getJson<T>(file: string): Promise<T | null> {
-  const response = await fetch(`${base}page-data/${file}.json`);
+  const response = await fetch(`${baseUrl}page-data/${file}.json`);
   const isJson = response.headers.get('content-type')?.includes('json');
   // Static hosts may answer with index.html when a file doesn't exist.
   if (response.status === 404 || (response.ok && !isJson)) return null;

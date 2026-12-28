@@ -15,19 +15,19 @@ import { Loader } from '../src/components/helpers';
 import IndexPage from '../src/pages/index';
 import { createStore } from '../src/redux/create-store';
 import layoutSelector from '../utils/gatsby/layout-selector';
+import { baseUrl } from './base-url';
 import { provideShared } from './load-data';
 
 export function renderHome(siteData: unknown) {
   provideShared('SEO', siteData);
-  const basename = import.meta.env.BASE_URL;
-  const props = { location: { pathname: basename }, params: {}, path: '/' };
+  const props = { location: { pathname: baseUrl }, params: {}, path: '/' };
   const Page = IndexPage as React.ComponentType<typeof props>;
   const html = renderToString(
     <Provider store={createStore()}>
       <I18nextProvider i18n={i18n}>
         <GrowthBookProvider>
           <Elements stripe={null}>
-            <StaticRouter basename={basename} location={basename}>
+            <StaticRouter basename={baseUrl} location={baseUrl}>
               <div id='gatsby-focus-wrapper' style={{ outline: 'none' }}>
                 {layoutSelector({
                   element: <Page {...props} />,

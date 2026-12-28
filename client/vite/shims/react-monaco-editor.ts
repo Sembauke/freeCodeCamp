@@ -3,5 +3,8 @@
 // bracket matching are missing.
 import 'monaco-editor/esm/vs/editor/editor.main.js';
 
-export * from 'react-monaco-editor/lib/index.js';
-export { default } from 'react-monaco-editor/lib/index.js';
+export {
+  default,
+  monaco,
+  MonacoDiffEditor
+} from 'react-monaco-editor/lib/index.js';

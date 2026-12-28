@@ -128,9 +128,7 @@ const allRoutes: RouteObject[] = [
   }
 ];
 
-export const routes = allRoutes.map(
-  route => ({ ...route, Component }) as RouteObject
-);
+export const routes = allRoutes.map(route => ({ ...route, Component }));
 
 /** Fetches a page early, for example when someone points at a link. */
 export function preload(to: string | null) {

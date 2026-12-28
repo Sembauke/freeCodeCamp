@@ -1,4 +1,7 @@
-declare module 'process/browser';
+declare module 'process/browser' {
+  const process: NodeJS.Process;
+  export default process;
+}
 declare module 'prismjs/prism.js' {
   import Prism from 'prismjs';
   export default Prism;

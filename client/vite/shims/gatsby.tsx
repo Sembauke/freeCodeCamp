@@ -7,11 +7,12 @@ import {
   type createBrowserRouter
 } from 'react-router';
 
+import { baseUrl } from '../base-url';
 import { readShared } from '../load-data';
 
 type Router = ReturnType<typeof createBrowserRouter>;
 
-const prefix = import.meta.env.BASE_URL.replace(/\/$/, '');
+const prefix = baseUrl.replace(/\/$/, '');
 let router: Router;
 
 export const setRouter = (value: Router) => {

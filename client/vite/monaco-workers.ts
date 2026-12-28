@@ -1,4 +1,6 @@
 // Replaces monaco-editor-webpack-plugin: tells Monaco where its workers are.
+// The linter does not know that Vite adds a default export to ?worker imports.
+/* oxlint-disable import/default */
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker.js?worker';
 import CssWorker from 'monaco-editor/esm/vs/language/css/css.worker.js?worker';
 import HtmlWorker from 'monaco-editor/esm/vs/language/html/html.worker.js?worker';

@@ -5,13 +5,14 @@ import { useLocation as useRouterLocation } from 'react-router';
 import { withPrefix } from './gatsby';
 
 export function useLocation() {
-  const { pathname, search, hash, state, key } = useRouterLocation();
+  const location = useRouterLocation();
+  const { pathname, search, hash, key } = location;
   const { href, origin, protocol, host, hostname, port } = window.location;
   return {
     pathname: withPrefix(pathname),
     search,
     hash,
-    state: state as unknown,
+    state: location.state as unknown,
     key,
     href,
     origin,
