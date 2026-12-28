@@ -31,6 +31,9 @@ import { useLocation } from './shims/reach-router';
 
 const store = createStore();
 
+// Course pages get a slash at the end, which is not a move to another page.
+const withoutSlash = (pathname: string) => pathname.replace(/\/$/, '');
+
 function CurrentPage() {
   const matches = useMatches();
   const { params, loaderData } = matches[matches.length - 1];
@@ -41,7 +44,7 @@ function CurrentPage() {
   const routerNavigate = useNavigate();
   const focusWrapper = useRef<HTMLDivElement>(null);
   const isFirstPage = useRef(true);
-  const { pathname } = location;
+  const page = withoutSlash(location.pathname);
 
   useEffect(() => {
     if (!canonicalPath || canonicalPath === routerLocation.pathname) return;
@@ -63,7 +66,7 @@ function CurrentPage() {
     if (!focusWrapper.current?.contains(document.activeElement)) {
       focusWrapper.current?.focus({ preventScroll: true });
     }
-  }, [pathname]);
+  }, [page]);
 
   const props = { location, params, path, data, pageContext, navigate };
   return (
@@ -85,22 +88,21 @@ function CurrentPage() {
 
 function RouteAnnouncer() {
   const { state } = useNavigation();
-  const { pathname } = useLocation();
+  const page = withoutSlash(useLocation().pathname);
   const [message, setMessage] = React.useState('');
-  const first = useRef(true);
+  const announced = useRef(page);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (state !== 'idle') return;
+    if (state !== 'idle' || announced.current === page) return;
     // The title is set just after the page renders.
-    const timer = setTimeout(
-      () => setMessage(`Navigated to ${document.title || pathname}`),
-      100
-    );
+    const timer = setTimeout(() => {
+      announced.current = page;
+      const heading = document.querySelector('#gatsby-focus-wrapper h1');
+      setMessage(
+        `Navigated to ${heading?.textContent || document.title || page}`
+      );
+    }, 100);
     return () => clearTimeout(timer);
-  }, [pathname, state]);
+  }, [page, state]);
   return (
     <div
       id='gatsby-announcer'
